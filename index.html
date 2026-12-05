@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel | Mizher Medical Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--pr:#0f5f59;--pr2:#0f766e;--bg:#f7f9fa;--card:#fff;--bd:#e8eef0;--tx:#13232a;--mut:#6b7c85;--ok:#16a34a;--okbg:#dcfce7;--warn:#d97706;--warnbg:#fef3c7;--bad:#dc2626;--badbg:#fee2e2;--blue:#2563eb}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--tx);background:var(--bg);font-size:14px}
+button{font:inherit;cursor:pointer}input,select,textarea{font:inherit}
+svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:flex;min-height:100vh}
+aside{width:248px;background:#fff;border-right:1px solid var(--bd);display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0}
+.brand{display:flex;gap:10px;align-items:center;padding:20px 12px;border-bottom:1px solid var(--bd)}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--pr);color:#fff;display:grid;place-items:center}
+.brand b{display:block;font-size:14px}.brand small{color:var(--mut);font-size:12px}
+nav{padding:12px 0;flex:1;overflow:auto}
+nav button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:11px 12px;color:#26363d;text-align:left;border-right:2px solid transparent}
+nav button:hover{background:#f1f6f6}nav button.on{background:#e6f2f1;color:var(--pr);border-right-color:var(--pr);font-weight:500}
+.me{border-top:1px solid var(--bd);padding:14px 12px}.me small{color:var(--mut);font-size:12px}.me b{display:block;margin:4px 0 10px}
+.out{border:0;background:none;color:var(--bad);display:flex;gap:6px;align-items:center;padding:0}
+main{margin-left:248px;flex:1;min-width:0}
+header{background:#fff;border-bottom:1px solid var(--bd);padding:16px 22px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:16px}header p{margin:2px 0 0;color:var(--mut);font-size:12px}
+.chip{background:#e6f2f1;color:var(--pr);font-weight:600;font-size:12px;padding:4px 10px;border-radius:99px}
+.content{padding:24px}
+h2{margin:0 0 20px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.stat{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:20px;cursor:pointer;transition:.15s}.stat:hover{box-shadow:0 4px 14px #0001}
+.stat .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;margin-bottom:14px}
+.stat .n{font-size:24px;font-weight:700}.stat .l{color:var(--mut);margin-top:4px}
+.pend{font-size:12px;color:var(--warn);margin-top:6px}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.search{position:relative;width:380px;max-width:100%}.search svg{position:absolute;left:12px;top:11px;color:var(--mut)}
+.search input{width:100%;padding:9px 12px 9px 36px;border:1px solid #dbe4e7;border-radius:10px;background:#fff}
+.cnt{color:var(--mut)}
+.btn{display:inline-flex;gap:6px;align-items:center;border:1px solid #dbe4e7;background:#fff;border-radius:9px;padding:8px 12px}
+.btn.p{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}.btn.d{background:var(--bad);color:#fff;border-color:var(--bad)}
+select.f{padding:8px 10px;border:1px solid #dbe4e7;border-radius:9px;background:#fff}
+.tbl{background:#fff;border:1px solid var(--bd);border-radius:14px;overflow:auto}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;color:#47575e;padding:14px 16px;font-weight:600;white-space:nowrap}
+td{padding:14px 16px;border-top:1px solid #f0f4f5;vertical-align:middle;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:hover td{background:#fbfdfd}
+.empty{text-align:center;color:var(--mut);padding:40px}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:500;background:#eef2f4;color:#33444b}
+.pill.approved,.pill.confirmed,.pill.completed,.pill.paid,.pill.delivered{background:var(--okbg);color:#15803d}
+.pill.pending,.pill.processing{background:var(--warnbg);color:#b45309}
+.pill.rejected,.pill.cancelled,.pill.no_show{background:var(--badbg);color:#b91c1c}
+.pill.admin{background:#dbeafe;color:#1d4ed8}
+.acts{display:flex;gap:12px}.acts button{border:0;background:none;padding:2px;color:var(--blue)}
+.acts .a-ok{color:var(--ok)}.acts .a-rej{color:var(--warn)}.acts .a-del{color:var(--bad)}.acts .a-key{color:var(--pr)}
+.yes{color:var(--ok)}.no{color:#c3ccd0}
+.tabs{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{display:flex;gap:8px;align-items:center;border:1px solid var(--bd);background:#fff;padding:10px 16px;border-radius:10px;font-weight:500}
+.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabs .c{background:#eef2f4;color:#33444b;border-radius:99px;font-size:11px;padding:1px 7px}.tabs .on .c{background:#fff3;color:#fff}
+.sec{display:flex;gap:8px;align-items:center;font-weight:600;margin:0 0 10px}.sec svg{color:var(--warn)}
+.cred{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.cred .m{flex:1;min-width:0}.cred small{color:var(--mut)}.cred code{display:block;color:#b4c0c5;font-size:11px}
+.modal{position:fixed;inset:0;background:#0a1a1f80;display:grid;place-items:center;z-index:20;padding:20px}
+.box{background:#fff;border-radius:16px;width:720px;max-width:100%;max-height:90vh;display:flex;flex-direction:column}
+.box h3{margin:0;padding:18px 22px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between}
+.box h3 button{border:0;background:none;font-size:20px;color:var(--mut)}
+.form{padding:20px 22px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#47575e;font-weight:500}
+.form label.w{grid-column:1/-1}.form label.chk{flex-direction:row;align-items:center}
+.form input,.form select,.form textarea{border:1px solid #dbe4e7;border-radius:9px;padding:9px 11px;color:var(--tx);font-weight:400}
+.form textarea{min-height:80px;resize:vertical}
+.foot{padding:14px 22px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:10px}
+.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#e6f2f1,#f7f9fa)}
+.lcard{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:34px;width:400px;max-width:92vw;box-shadow:0 20px 50px #0f5f5914}
+.lcard .logo{width:48px;height:48px;margin-bottom:16px}.lcard h1{margin:0 0 4px;font-size:22px}.lcard p{color:var(--mut);margin:0 0 22px}
+.lcard label{display:block;font-size:13px;font-weight:500;margin-bottom:14px}.lcard input{width:100%;margin-top:6px;padding:11px 12px;border:1px solid #dbe4e7;border-radius:10px}
+.lcard .btn{width:100%;justify-content:center;padding:11px}
+.err{background:var(--badbg);color:#b91c1c;padding:10px 12px;border-radius:9px;margin-bottom:14px;font-size:13px}
+.toast{position:fixed;bottom:22px;right:22px;background:#13232a;color:#fff;padding:12px 16px;border-radius:10px;z-index:30;box-shadow:0 8px 24px #0003}
+.toast.e{background:var(--bad)}
+.thumb{width:34px;height:34px;border-radius:8px;object-fit:cover;background:#eef2f4;vertical-align:middle}
+.burger{display:none;border:0;background:none}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){aside{transform:translateX(-100%);transition:.2s;z-index:15}aside.open{transform:none}main{margin-left:0}.burger{display:block}.form{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const SUPABASE_URL="https://pphvqxhtahjkqqodqsyg.supabase.co";
+const SUPABASE_KEY="sb_publishable_gfC-vVjyaTy07_POKbPj2g_wa3N-QSW";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const I={
+grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+steth:'<path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 12 0V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 12 0v-4"/><circle cx="20" cy="10" r="2"/>',
+brain:'<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>',
+hosp:'<path d="M12 6v4"/><path d="M14 14h-4"/><path d="M14 18h-4"/><path d="M14 8h-4"/><path d="M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"/><path d="M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18"/>',
+lab:'<path d="M10 2v7.31"/><path d="M14 9.3V2"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/>',
+bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+box:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+key:'<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+insta:'<rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>',
+img:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+edit:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+del:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+x:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'
+};
+const ic=n=>`<svg viewBox="0 0 24 24">${I[n]||''}</svg>`;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS_L=['pending','approved','rejected'];
+const BOOK_S=['pending','confirmed','completed','cancelled'];
+const fmtD=v=>v?new Date(v).toLocaleDateString():'—';
+const money=v=>v==null?'—':`${Number(v)} JOD`;
+const pill=v=>v?`<span class="pill ${esc(v)}">${esc(v[0].toUpperCase()+v.slice(1).replace('_',' '))}</span>`:'—';
+const bool=v=>v?`<span class="yes">${ic('ok')}</span>`:`<span class="no">${ic('x')}</span>`;
+const arr=v=>Array.isArray(v)?v.join(', '):(v??'');
+
+// Field helpers: [key,label,type,options]
+const F=(k,l,t='text',o)=>({k,l,t,o});
+const C=(k,l,r)=>({k,l,r});
+const listingCols=extra=>[...extra,C('verified','Verified',bool),C('status','Status',pill)];
+const R={
+ doctors:{t:'doctors',title:'Doctors',icon:'steth',search:['name_en','name_ar','specialty_en','phone'],moder:true,order:'created_at',
+  cols:listingCols([C('name_en','Name (EN)'),C('specialty_en','Specialty'),C('phone','Phone'),C('rating','Rating',v=>`⭐ ${v??0}`)]),
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('specialty_en','Specialty (EN)'),F('specialty_ar','Specialty (AR)'),F('gender','Gender','select',['male','female']),F('phone','Phone'),F('license_number','License number'),F('experience_years','Experience (years)','number'),F('consultation_fee','Consultation fee (JOD)','number'),F('fee_message','Message fee','number'),F('fee_voice','Voice fee','number'),F('fee_video','Video fee','number'),F('location_en','Location (EN)'),F('location_ar','Location (AR)'),F('clinic_name_en','Clinic (EN)'),F('clinic_name_ar','Clinic (AR)'),F('clinic_address','Clinic address','text'),F('photo_url','Photo URL'),F('bio_en','Bio (EN)','textarea'),F('bio_ar','Bio (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('available_today','Available today','bool'),F('active_message','Message consults','bool'),F('active_voice','Voice consults','bool'),F('active_video','Video consults','bool')]},
+ therapists:{t:'therapists',title:'Psychotherapists',icon:'brain',search:['name_en','name_ar','city','license_number','phone'],moder:true,order:'created_at',
+  cols:listingCols([C('name_en','Name (EN)'),C('professional_title_en','Title'),C('city','City'),C('license_number','License'),C('phone','Phone'),C('featured','Featured',bool)]),
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('professional_title_en','Title (EN)'),F('professional_title_ar','Title (AR)'),F('gender','Gender','select',['male','female']),F('phone','Phone'),F('email','Email'),F('city','City'),F('license_number','License number'),F('license_authority','License authority'),F('experience_years','Experience (years)','number'),F('session_minutes','Session minutes','number'),F('fee_message','Message fee','number'),F('fee_voice','Voice fee','number'),F('fee_video','Video fee','number'),F('fee_in_person','In-person fee','number'),F('approaches','Approaches (comma separated)','list'),F('concerns','Concerns (comma separated)','list'),F('languages','Languages (comma separated)','list'),F('age_groups','Age groups (comma separated)','list'),F('photo_url','Photo URL'),F('session_location','Session location'),F('bio_en','Bio (EN)','textarea'),F('bio_ar','Bio (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('featured','Featured','bool'),F('accepting_new_clients','Accepting new clients','bool')]},
+ hospitals:{t:'hospitals',title:'Hospitals',icon:'hosp',search:['name_en','name_ar','city','phone'],moder:true,order:'created_at',
+  cols:listingCols([C('name_en','Name (EN)'),C('city','City'),C('phone','Phone'),C('type','Type')]),
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('type','Type','select',['hospital','clinic','medical_center']),F('city','City'),F('phone','Phone'),F('email','Email'),F('website','Website'),F('address_en','Address (EN)'),F('address_ar','Address (AR)'),F('consultation_fee','Consultation fee (JOD)','number'),F('beds_count','Beds','number'),F('established_year','Established','number'),F('photo_url','Photo URL'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('featured','Featured','bool')]},
+ labs:{t:'labs',title:'Labs',icon:'lab',search:['name_en','name_ar','city','phone'],moder:true,order:'created_at',
+  cols:listingCols([C('name_en','Name (EN)'),C('city','City'),C('phone','Phone'),C('rating','Rating',v=>`⭐ ${v??0}`)]),
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('city','City'),F('phone','Phone'),F('email','Email'),F('address_en','Address (EN)'),F('address_ar','Address (AR)'),F('working_hours','Working hours'),F('consultation_fee','Visit fee (JOD)','number'),F('photo_url','Photo URL'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('home_visit','Home visits','bool')]},
+ retailers:{t:'retailers',title:'Retailers',icon:'bag',search:['name_en','name_ar','city','phone','type'],moder:true,order:'created_at',
+  cols:listingCols([C('name_en','Name (EN)'),C('type','Type'),C('city','City'),C('phone','Phone')]),
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('type','Type','select',['pharmacy','medical_store','optics','other']),F('city','City'),F('phone','Phone'),F('address_en','Address (EN)'),F('address_ar','Address (AR)'),F('logo_url','Logo URL'),F('delivery_fee','Delivery fee (JOD)','number'),F('delivery_fee_enabled','Charge delivery fee','bool'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool')]},
+ products:{t:'retailer_products',title:'Products',icon:'box',search:['name_en','name_ar','category','sku'],order:'created_at',
+  cols:[C('name_en','Name (EN)'),C('retailer_id','Retailer',(v)=>esc(LOOK.retailers[v]||v)),C('category','Category'),C('price','Price (JOD)',money),C('stock_quantity','Stock'),C('is_active','Active',bool)],
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('retailer_id','Retailer','retailer'),F('category','Category'),F('price','Price (JOD)','number'),F('original_price','Original price','number'),F('stock_quantity','Stock','number'),F('unit','Unit'),F('sku','SKU'),F('image_url','Image URL'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('is_active','Active','bool'),F('in_stock','In stock','bool'),F('requires_prescription','Needs prescription','bool'),F('doctor_recommended','Doctor recommended','bool'),F('local_product','Local product','bool')]},
+ packages:{t:'treatment_packages',title:'Treatment Packages',icon:'plane',search:['title_en','title_ar','category','hospital_name'],order:'created_at',
+  cols:[C('title_en','Title (EN)'),C('category','Category'),C('hospital_name','Hospital'),C('duration_days','Days'),C('price','Price',money),C('featured','Featured',bool)],
+  form:[F('title_en','Title (EN)'),F('title_ar','Title (AR)'),F('category','Category'),F('hospital_name','Hospital'),F('price','Price (JOD)','number'),F('duration_days','Duration (days)','number'),F('image_url','Image URL'),F('rating','Rating','number'),F('inclusions','Inclusions EN (comma separated)','list'),F('inclusions_ar','Inclusions AR (comma separated)','list'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('featured','Featured','bool')]},
+ users:{t:'profiles',title:'Users',icon:'users',search:['full_name','email','phone'],order:'created_at',noAdd:true,
+  cols:[C('full_name','Name'),C('email','Email'),C('phone','Phone'),C('id','Role',v=>pill(ROLES[v]||'user')),C('created_at','Joined',fmtD)],
+  form:[F('full_name','Full name'),F('phone','Phone'),F('__role','Role','select',['user','admin'])]},
+ posts:{t:'community_posts',title:'Community Posts',icon:'msg',search:['author_name','content_en','content_ar','category'],order:'created_at',
+  cols:[C('author_name','Author'),C('author_specialty','Type'),C('category','Category'),C('content_en','Content',(v,r)=>esc((v||r.content_ar||'').slice(0,60))),C('likes_count','Likes'),C('is_verified_doctor','Verified Dr.',bool)],
+  form:[F('author_name','Author'),F('author_specialty','Author type / specialty'),F('category','Category'),F('author_photo','Author photo URL'),F('image_url','Image URL'),F('content_en','Content (EN)','textarea'),F('content_ar','Content (AR)','textarea'),F('is_verified_doctor','Verified doctor','bool')]},
+ promos:{t:'promo_codes',title:'Promo Codes',icon:'tag',search:['code'],order:'created_at',
+  cols:[C('code','Code'),C('discount_type','Type'),C('discount_value','Value',(v,r)=>r.discount_type==='percentage'?`${v}%`:money(v)),C('min_order_amount','Min order',money),C('uses_count','Used',(v,r)=>`${v}${r.max_uses?' / '+r.max_uses:''}`),C('expires_at','Expires',fmtD),C('is_active','Active',bool)],
+  form:[F('code','Code'),F('discount_type','Type','select',['percentage','fixed']),F('discount_value','Value','number'),F('min_order_amount','Minimum order (JOD)','number'),F('max_uses','Max uses (0 = unlimited)','number'),F('expires_at','Expires','date'),F('is_active','Active','bool')]},
+ social:{t:'social_feed',title:'Social Feed',icon:'insta',search:['title','platform'],order:'sort_order',asc:true,
+  cols:[C('image_url','',v=>v?`<img class="thumb" src="${esc(v)}">`:''),C('title','Title'),C('platform','Platform'),C('post_url','Link',v=>v?`<a href="${esc(v)}" target="_blank">Open</a>`:'—'),C('sort_order','Order'),C('is_active','Active',bool)],
+  form:[F('title','Title'),F('platform','Platform','select',['instagram','facebook','tiktok','youtube','x','linkedin']),F('post_url','Post link'),F('image_url','Image URL'),F('sort_order','Order','number'),F('is_active','Active','bool')]},
+ banners:{t:'promo_banners',title:'Promo Banners',icon:'img',search:['title_en','title_ar'],order:'sort_order',asc:true,
+  cols:[C('image_url','',v=>v?`<img class="thumb" src="${esc(v)}">`:''),C('title_en','Title (EN)'),C('title_ar','Title (AR)'),C('link_url','Link'),C('sort_order','Order'),C('is_active','Active',bool)],
+  form:[F('title_en','Title (EN)'),F('title_ar','Title (AR)'),F('subtitle_en','Subtitle (EN)'),F('subtitle_ar','Subtitle (AR)'),F('image_url','Image URL'),F('link_url','Link (e.g. #/doctors)'),F('sort_order','Order','number'),F('is_active','Active','bool')]},
+ messages:{t:'contact_messages',title:'Contact Messages',icon:'mail',search:['name','email','message'],order:'created_at',noAdd:true,noEdit:true,
+  cols:[C('name','Name'),C('email','Email'),C('message','Message',v=>esc((v||'').slice(0,80))),C('created_at','Received',fmtD)],form:[]}
+};
+const BK={
+ doctor:{t:'bookings',label:'Doctor Bookings',icon:'steth',search:['patient_name','patient_phone','patient_email'],
+  cols:[C('patient_name','Patient'),C('patient_phone','Phone'),C('doctor_id','Doctor',v=>esc(LOOK.doctors[v]||'Package')),C('consultation_type','Type',(v,r)=>esc(v||r.booking_type)),C('appointment_date','Date'),C('appointment_time','Time'),C('total_amount','Amount',money),C('payment_method','Payment'),C('status','Status',pill)],statuses:BOOK_S},
+ hospital:{t:'hospital_bookings',label:'Hospital & Lab Bookings',icon:'hosp',search:['patient_name','patient_phone','service_name'],
+  cols:[C('patient_name','Patient'),C('patient_phone','Phone'),C('hospital_id','Provider',(v,r)=>esc(LOOK.hospitals[v]||LOOK.labs[r.lab_id]||'—')),C('service_type','Type'),C('appointment_date','Date'),C('appointment_time','Time'),C('total_amount','Amount',money),C('payment_method','Payment'),C('status','Status',pill)],statuses:BOOK_S},
+ therapy:{t:'therapy_sessions',label:'Therapy Sessions',icon:'brain',search:['patient_name','patient_phone','reason'],
+  cols:[C('patient_name','Patient'),C('patient_phone','Phone'),C('therapist_id','Therapist',v=>esc(LOOK.therapists[v]||v)),C('mode','Mode'),C('session_date','Date'),C('session_time','Time'),C('fee','Fee',money),C('payment_status','Payment'),C('status','Status',pill)],statuses:['pending','confirmed','completed','cancelled','no_show']},
+ orders:{t:'orders',label:'Retailer Orders',icon:'cart',search:['customer_name','customer_phone','city','promo_code'],
+  cols:[C('customer_name','Customer'),C('customer_phone','Phone'),C('city','City'),C('items','Items',v=>Array.isArray(v)?v.length:0),C('total_amount','Total',money),C('payment_method','Payment'),C('created_at','Date',fmtD),C('status','Status',pill)],statuses:['pending','processing','delivered','cancelled']}
+};
+const NAV=[['overview','Overview','grid'],['doctors'],['therapists'],['hospitals'],['labs'],['retailers'],['products'],['packages'],['users'],['bookings','Bookings & Orders','file'],['posts'],['creds','Provider Credentials','key'],['promos'],['social'],['banners'],['messages']];
+const S={user:null,name:'',view:'overview',rows:[],q:'',fstat:'',bk:'doctor',bkCounts:{},creds:[]};
+let LOOK={retailers:{},doctors:{},hospitals:{},labs:{},therapists:{}},ROLES={};
+const $=s=>document.querySelector(s);
+function toast(m,e){const d=document.createElement('div');d.className='toast'+(e?' e':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+
+async function boot(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){return renderLogin()}
+ const {data:u}=await sb.auth.getUser(); if(!u?.user)return renderLogin();
+ const {data:role}=await sb.from('user_roles').select('role').eq('user_id',u.user.id).eq('role','admin').maybeSingle();
+ if(!role){await sb.auth.signOut();return renderLogin('This account is not an admin.')}
+ S.user=u.user;const {data:p}=await sb.from('profiles').select('full_name').eq('id',u.user.id).maybeSingle();
+ S.name=p?.full_name||u.user.email;
+ const h=location.hash.slice(1);if(h&&(R[h]||h==='bookings'||h==='creds'||h==='overview'))S.view=h;
+ await loadLookups();renderShell();go(S.view);
+}
+function renderLogin(err){
+ $('#root').innerHTML=`<div class="login"><form class="lcard" id="lf"><div class="logo">${ic('shield')}</div><h1>Admin Panel</h1><p>Mizher Medical Hub — admins only</p>${err?`<div class="err">${esc(err)}</div>`:''}<label>Email<input name="e" type="email" required autocomplete="username"></label><label>Password<input name="p" type="password" required autocomplete="current-password"></label><button class="btn p" id="lb">Sign in</button></form></div>`;
+ $('#lf').onsubmit=async ev=>{ev.preventDefault();$('#lb').disabled=true;$('#lb').textContent='Signing in…';
+  const f=ev.target;const {error}=await sb.auth.signInWithPassword({email:f.e.value.trim(),password:f.p.value});
+  if(error)return renderLogin(error.message==='Invalid login credentials'?'Invalid email or password':error.message);boot();};
+}
+async function loadLookups(){
+ const q=(t,c)=>sb.from(t).select('id,'+c).limit(1000);
+ const [r,d,h,l,th,ro]=await Promise.all([q('retailers','name_en'),q('doctors','name_en'),q('hospitals','name_en'),q('labs','name_en'),q('therapists','name_en'),sb.from('user_roles').select('user_id,role').limit(5000)]);
+ const m=x=>Object.fromEntries((x.data||[]).map(i=>[i.id,i.name_en]));
+ LOOK={retailers:m(r),doctors:m(d),hospitals:m(h),labs:m(l),therapists:m(th)};
+ ROLES={};(ro.data||[]).forEach(x=>{if(x.role==='admin'||!ROLES[x.user_id])ROLES[x.user_id]=x.role});
+}
+function renderShell(){
+ $('#root').innerHTML=`<div class="app"><aside id="side"><div class="brand"><div class="logo">${ic('shield')}</div><div><b>Admin Panel</b><small>Mizher Medical Hub</small></div></div><nav id="nav">${NAV.map(([k,l,i])=>`<button data-v="${k}">${ic(i||R[k].icon)}<span>${esc(l||R[k].title)}</span></button>`).join('')}</nav><div class="me"><small>Logged in as</small><b>${esc(S.name)}</b><button class="out" id="so">${ic('out')} Sign Out</button></div></aside><main><header><div style="display:flex;gap:10px;align-items:center"><button class="burger" id="bg">${ic('menu')}</button><div><h1 id="ht"></h1><p>Manage and control all platform data</p></div></div><span class="chip">Admin</span></header><div class="content" id="ct"></div></main></div>`;
+ $('#nav').onclick=e=>{const b=e.target.closest('button');if(b){$('#side').classList.remove('open');go(b.dataset.v)}};
+ $('#so').onclick=async()=>{await sb.auth.signOut();location.hash='';renderLogin()};
+ $('#bg').onclick=()=>$('#side').classList.toggle('open');
+}
+function go(v){S.view=v;S.q='';S.fstat='';location.hash=v;
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ $('#ht').textContent=v==='overview'?'Overview':v==='bookings'?'Bookings & Orders':v==='creds'?'Provider Credentials':R[v].title;
+ if(v==='overview')return overview(); if(v==='bookings')return bookings(); if(v==='creds')return creds(); listView();
+}
+const cnt=async(t,f)=>{let q=sb.from(t).select('*',{count:'exact',head:true});if(f)q=q.eq(f[0],f[1]);const {count}=await q;return count||0};
+async function overview(){
+ const ct=$('#ct');ct.innerHTML='<h2>Platform Overview</h2><div class="grid" id="g"></div>';
+ const cards=[['doctors','Doctors','steth','#eff4ff','#2563eb',1],['therapists','Psychotherapists','brain','#f3efff','#7c3aed',1],['hospitals','Hospitals','hosp','#ecfdf3','#16a34a',1],['labs','Labs','lab','#f5f0ff','#9333ea',1],['retailers','Retailers','bag','#fff4eb','#ea580c',1],['retailer_products','Products','box','#fff0f5','#db2777'],['bookings','Bookings','file','#e6f2f1','#0f5f59'],['orders','Orders','tag','#eef0ff','#4f46e5'],['therapy_sessions','Therapy Sessions','brain','#eef7ff','#0284c7'],['community_posts','Posts','msg','#fffbeb','#d97706'],['profiles','Users','users','#f1f5f9','#334155'],['contact_messages','Messages','mail','#fdf2f8','#be185d']];
+ const vals=await Promise.all(cards.map(c=>Promise.all([cnt(c[0]),c[5]?cnt(c[0],['status','pending']):0])));
+ const map={retailer_products:'products',bookings:'bookings',orders:'bookings',therapy_sessions:'bookings',community_posts:'posts',profiles:'users',contact_messages:'messages'};
+ $('#g').innerHTML=cards.map((c,i)=>`<div class="stat" data-v="${map[c[0]]||c[0]}"><div class="ic" style="background:${c[3]};color:${c[4]}">${ic(c[2])}</div><div class="n">${vals[i][0]}</div><div class="l">${c[1]}</div>${vals[i][1]?`<div class="pend">${vals[i][1]} awaiting approval</div>`:''}</div>`).join('');
+ $('#g').onclick=e=>{const s=e.target.closest('.stat');if(s){if(s.dataset.v==='bookings'){S.bk={orders:'orders',therapy_sessions:'therapy'}[cards.find(c=>(map[c[0]]||c[0])==='bookings'&&s.querySelector('.l').textContent===c[1])[0]]||'doctor'}go(s.dataset.v)}};
+}
+async function fetchRows(t,order,asc){const {data,error}=await sb.from(t).select('*').order(order||'created_at',{ascending:!!asc}).limit(1000);if(error){toast(error.message,1);return []}return data}
+function filtered(cfg){const q=S.q.toLowerCase();return S.rows.filter(r=>(!S.fstat||r.status===S.fstat)&&(!q||cfg.search.some(k=>String(r[k]??'').toLowerCase().includes(q))))}
+function toolbar(cfg,n){return `<div class="bar"><div class="search">${ic('search')}<input id="q" placeholder="Search..." value="${esc(S.q)}"></div>${cfg.moder||cfg.statuses?`<select class="f" id="fs"><option value="">All statuses</option>${(cfg.statuses||STATUS_L).map(s=>`<option ${S.fstat===s?'selected':''}>${s}</option>`).join('')}</select>`:''}<span class="cnt" id="n">${n} records</span><button class="btn" id="rf" title="Refresh">${ic('refresh')}</button>${cfg.noAdd?'':`<button class="btn p" id="add">${ic('plus')} Add Entry</button>`}</div>`}
+function table(cfg,rows,acts){return `<div class="tbl"><table><thead><tr>${cfg.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}<th>Actions</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${cfg.cols.map(c=>`<td>${c.r?c.r(r[c.k],r):esc(arr(r[c.k]))||'—'}</td>`).join('')}<td><div class="acts">${acts(r)}</div></td></tr>`).join(''):`<tr><td colspan="${cfg.cols.length+1}" class="empty">No records found</td></tr>`}</tbody></table></div>`}
+function bindBar(cfg,redraw,reload){$('#q').oninput=e=>{S.q=e.target.value;redraw()};const fs=$('#fs');if(fs)fs.onchange=e=>{S.fstat=e.target.value;redraw()};$('#rf').onclick=reload;const a=$('#add');if(a)a.onclick=()=>openForm(cfg,null,reload)}
+async function credSection(kind){
+ const t=R[kind].t;const {data}=await sb.from(t).select('id,name_en,owner_user_id,status').not('owner_user_id','is',null).limit(500);
+ if(!data?.length)return '';
+ const ids=data.map(d=>d.owner_user_id);const {data:pr}=await sb.from('profiles').select('id,email,full_name').in('id',ids);
+ const pm=Object.fromEntries((pr||[]).map(p=>[p.id,p]));
+ return `<div class="sec">${ic('key')} Provider Credentials</div>`+data.map(d=>`<div class="cred">${pill(d.status)}<div class="m"><b>${esc(pm[d.owner_user_id]?.full_name||d.name_en)}</b><br><small>${esc(pm[d.owner_user_id]?.email||'—')} · ${esc(kind.replace(/s$/,''))}</small></div></div>`).join('')+'<div style="height:14px"></div>';
+}
+async function listView(){
+ const v=S.view,cfg=R[v],ct=$('#ct');ct.innerHTML='<div class="empty">Loading…</div>';
+ S.rows=await fetchRows(cfg.t,cfg.order,cfg.asc);
+ const head=cfg.moder&&v!=='hospitals'&&v!=='labs'?await credSection(v):'';
+ if(S.view!==v)return;
+ const acts=r=>(cfg.moder?(r.status==='approved'?`<button class="a-rej" data-a="rej" data-id="${esc(r.id)}" title="Reject">${ic('x')}</button>`:`<button class="a-ok" data-a="ok" data-id="${esc(r.id)}" title="Approve">${ic('ok')}</button>`):'')+(cfg.noEdit?'':`<button data-a="ed" data-id="${esc(r.id)}" title="Edit">${ic('edit')}</button>`)+(cfg.moder?`<button class="a-key" data-a="ver" data-id="${esc(r.id)}" title="${r.verified?'Remove verification':'Verify'}">${ic('key')}</button>`:'')+`<button class="a-del" data-a="del" data-id="${esc(r.id)}" title="Delete">${ic('del')}</button>`;
+ const draw=()=>{const rows=filtered(cfg);$('#tw').innerHTML=table(cfg,rows,acts);$('#n').textContent=rows.length+' records'};
+ ct.innerHTML=head+toolbar(cfg,S.rows.length)+'<div id="tw"></div>';draw();
+ const reload=async()=>{await loadLookups();listView()};bindBar(cfg,draw,reload);
+ $('#tw').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const r=S.rows.find(x=>String(x.id)===b.dataset.id);const a=b.dataset.a;
+  if(a==='ed')return openForm(cfg,r,reload);
+  if(a==='del'){if(!confirm('Delete this record permanently?'))return;const {data:dd,error}=await sb.from(cfg.t).delete().eq('id',r.id).select('id');if(error)return toast(error.message,1);if(!dd||!dd.length)return toast('Not deleted: record not found or no permission',1);toast('Deleted');return reload()}
+  const patch=a==='ok'?{status:'approved'}:a==='rej'?{status:'rejected'}:{verified:!r.verified};
+  const {data:ud,error}=await sb.from(cfg.t).update(patch).eq('id',r.id).select('id');if(error)return toast(error.message,1);if(!ud||!ud.length)return toast('Not saved: no permission or record not found',1);Object.assign(r,patch);if(a==='ok'&&'owner_user_id' in r&&!r.owner_user_id&&!r.created_by_id)toast('Approved — but no account is linked. Link the provider account from Provider Credentials so they can open their console.',1);else toast('Saved');draw();};
+}
+function openForm(cfg,row,done){
+ const isUser=cfg.t==='profiles';const v=row||{};
+ const fld=f=>{const val=f.k==='__role'?(ROLES[v.id]||'user'):v[f.k];
+  if(f.t==='bool')return `<label class="chk"><input type="checkbox" name="${f.k}" ${val?'checked':''}> ${esc(f.l)}</label>`;
+  if(f.t==='textarea')return `<label class="w">${esc(f.l)}<textarea name="${f.k}">${esc(val)}</textarea></label>`;
+  if(f.t==='select')return `<label>${esc(f.l)}<select name="${f.k}"><option value=""></option>${f.o.map(o=>`<option ${val===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  if(f.t==='retailer')return `<label>${esc(f.l)}<select name="${f.k}" required>${Object.entries(LOOK.retailers).map(([id,n])=>`<option value="${esc(id)}" ${val===id?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
+  if(f.t==='list')return `<label class="w">${esc(f.l)}<input name="${f.k}" value="${esc(arr(val))}"></label>`;
+  if(f.t==='date')return `<label>${esc(f.l)}<input type="date" name="${f.k}" value="${val?String(val).slice(0,10):''}"></label>`;
+  return `<label>${esc(f.l)}<input type="${f.t}" step="any" name="${f.k}" value="${esc(val)}"></label>`};
+ const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<form class="box"><h3>${row?'Edit':'Add'} — ${esc(cfg.title)}<button type="button" data-x>×</button></h3><div class="form">${cfg.form.map(fld).join('')}</div><div class="foot"><button type="button" class="btn" data-x>Cancel</button><button class="btn p">Save</button></div></form>`;
+ document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.hasAttribute('data-x'))m.remove()};
+ m.querySelector('form').onsubmit=async e=>{e.preventDefault();const fm=e.target;const out={};let role=null;
+  for(const f of cfg.form){const el=fm.elements[f.k];if(f.k==='__role'){role=el.value||'user';continue}
+   if(f.t==='bool')out[f.k]=el.checked;else if(f.t==='number')out[f.k]=el.value===''?null:Number(el.value);
+   else if(f.t==='list')out[f.k]=el.value.split(',').map(s=>s.trim()).filter(Boolean);
+   else if(f.t==='date')out[f.k]=el.value||null;else out[f.k]=el.value===''?null:el.value}
+  if(cfg.t==='promo_codes'&&out.code)out.code=out.code.toUpperCase();
+  for(const k of ['name_en','name_ar','title_en','title_ar','specialty_en','specialty_ar','author_name','code'])if(k in out&&out[k]==null)out[k]='';
+  let res=row?await sb.from(cfg.t).update(out).eq('id',row.id):await sb.from(cfg.t).insert(out);
+  if(res.error)return toast(res.error.message,1);
+  if(isUser&&role&&role!==(ROLES[row.id]||'user')){
+   if(row.id===S.user.id&&role!=='admin')return toast('You cannot remove your own admin role',1);
+   const r2=role==='admin'?await sb.from('user_roles').insert({user_id:row.id,role:'admin'}):await sb.from('user_roles').delete().eq('user_id',row.id).eq('role','admin');
+   if(r2.error)return toast(r2.error.message,1)}
+  m.remove();toast('Saved');done()};
+}
+async function bookings(){
+ const ct=$('#ct');const keys=Object.keys(BK);
+ const counts=await Promise.all(keys.map(k=>cnt(BK[k].t)));
+ const cfg={...BK[S.bk],noAdd:true};
+ S.rows=await fetchRows(cfg.t);
+ const acts=r=>`<select class="f" data-id="${esc(r.id)}" style="padding:4px 6px">${cfg.statuses.map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select><button class="a-del" data-del="${esc(r.id)}" title="Delete">${ic('del')}</button>`;
+ const draw=()=>{const rows=filtered(cfg);$('#tw').innerHTML=table(cfg,rows,acts);$('#n').textContent=rows.length+' records'};
+ ct.innerHTML=`<div class="tabs">${keys.map((k,i)=>`<button data-k="${k}" class="${S.bk===k?'on':''}">${ic(BK[k].icon)} ${BK[k].label} <span class="c">${counts[i]}</span></button>`).join('')}</div>`+toolbar(cfg,S.rows.length)+'<div id="tw"></div>';
+ draw();bindBar(cfg,draw,bookings);
+ ct.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.bk=b.dataset.k;S.q='';S.fstat='';bookings()}};
+ $('#tw').onchange=async e=>{const s=e.target.closest('select[data-id]');if(!s)return;const {error}=await sb.from(cfg.t).update({status:s.value}).eq('id',s.dataset.id);if(error){toast(error.message,1);return bookings()}S.rows.find(x=>String(x.id)===s.dataset.id).status=s.value;toast('Status updated')};
+ $('#tw').onclick=async e=>{const b=e.target.closest('button[data-del]');if(!b||!confirm('Delete this record permanently?'))return;const {data:dd,error}=await sb.from(cfg.t).delete().eq('id',b.dataset.del).select('id');if(error)return toast(error.message,1);if(!dd||!dd.length)return toast('Not deleted: record not found or no permission',1);toast('Deleted');bookings()};
+}
+async function creds(){
+ const ct=$('#ct');ct.innerHTML='<div class="empty">Loading…</div>';
+ const kinds=[['doctors','Doctor','/doctor-console','#dbeafe','#1d4ed8'],['therapists','Psychotherapist','/therapist-console','#ede9fe','#6d28d9'],['hospitals','Hospital','/hospital-console','#dcfce7','#15803d'],['labs','Lab','/lab-console','#f3e8ff','#7e22ce'],['retailers','Retailer','/retailer-console','#ffedd5','#c2410c']];
+ const res=await Promise.all(kinds.map(k=>sb.from(k[0]).select('id,name_en,owner_user_id,status,verified').limit(500)));
+ const all=[];res.forEach((r,i)=>(r.data||[]).forEach(d=>all.push({...d,k:kinds[i]})));
+ const ids=[...new Set(all.map(a=>a.owner_user_id).filter(Boolean))];
+ const {data:pr}=ids.length?await sb.from('profiles').select('id,email,full_name,phone').in('id',ids):{data:[]};
+ const pm=Object.fromEntries((pr||[]).map(p=>[p.id,p]));
+ S.creds=all;
+ const draw=()=>{const q=S.q.toLowerCase();const rows=all.filter(a=>!q||[a.name_en,pm[a.owner_user_id]?.email,a.k[1]].join(' ').toLowerCase().includes(q));
+  $('#cw').innerHTML=rows.length?rows.map(a=>{const p=pm[a.owner_user_id];return `<div class="cred"><span class="pill" style="background:${a.k[3]};color:${a.k[4]}">${a.k[1]}</span><div class="m"><b>${esc(a.name_en)}</b> ${pill(a.status)}<br><small>${p?esc(p.email)+' · '+esc(p.full_name||''):'<i>No linked account</i>'} · #${a.k[2]}</small><code>ID: ${esc(a.id)}</code></div><div class="acts">${a.status==='approved'?`<button class="a-rej" data-a="rej" data-i="${all.indexOf(a)}" title="Suspend">${ic('x')}</button>`:`<button class="a-ok" data-a="ok" data-i="${all.indexOf(a)}" title="Approve">${ic('ok')}</button>`}${p?`<button data-a="reset" data-i="${all.indexOf(a)}" title="Send password reset email">${ic('mail')}</button>`:''}<button class="a-key" data-a="link" data-i="${all.indexOf(a)}" title="Link account by email">${ic('key')}</button></div></div>`}).join(''):'<div class="empty">No providers found</div>'};
+ ct.innerHTML=`<div class="bar"><div class="search">${ic('search')}<input id="q" placeholder="Search providers or emails..."></div><span class="cnt">${all.length} providers · ${all.filter(a=>a.owner_user_id).length} with accounts</span><button class="btn" id="rf">${ic('refresh')}</button></div><p class="cnt" style="margin:0 0 14px">Each provider signs in to their own console with their account email and password. Passwords are never shown — you can approve, suspend, link an account or send a password reset email.</p><div id="cw"></div>`;
+ draw();$('#q').oninput=e=>{S.q=e.target.value;draw()};$('#rf').onclick=creds;
+ $('#cw').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=all[+b.dataset.i];const act=b.dataset.a;
+  if(act==='reset'){const em=pm[a.owner_user_id].email;const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:SUPABASE_URL.replace(/^.*$/,location.origin)+'/#/reset-password'});return error?toast(error.message,1):toast('Reset email sent to '+em)}
+  if(act==='link'){const em=prompt('Email of the account that should own "'+a.name_en+'":');if(!em)return;const {data:p}=await sb.from('profiles').select('id').ilike('email',em.trim()).maybeSingle();if(!p)return toast('No user with that email',1);const {error}=await sb.from(a.k[0]).update({owner_user_id:p.id}).eq('id',a.id);if(error)return toast(error.message,1);toast('Account linked');return creds()}
+  const {data:ud,error}=await sb.from(a.k[0]).update({status:act==='ok'?'approved':'rejected'}).eq('id',a.id).select('id');if(error)return toast(error.message,1);if(!ud||!ud.length)return toast('Not saved: no permission or record not found',1);if(act==='ok'&&!a.owner_user_id)toast('Approved — link an account by email so the provider can sign in.',1);else toast('Saved');creds()};
+}
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&S.user){S.user=null;renderLogin()}});
+// ===== Live sync with the Mizher platform (Supabase Realtime) =====
+const LIVE_TABLES=['profiles','user_roles','doctors','hospitals','labs','retailers','retailer_products','treatment_packages','doctor_reviews','community_posts','community_comments','promo_codes','bookings','hospital_bookings','orders','contact_messages','therapists','therapist_availability','therapy_sessions','therapy_session_notes','promo_banners','social_feed'];
+let LIVE_CH=null,LIVE_T=null,LIVE_PENDING=false;
+function liveRefresh(){
+ if(!S.user||!document.querySelector('#ct'))return;
+ if(document.querySelector('.modal')){LIVE_PENDING=true;return}
+ LIVE_PENDING=false;const y=window.scrollY;
+ loadLookups().then(()=>Promise.resolve(go(S.view))).then(()=>window.scrollTo(0,y));
+}
+function liveStart(){
+ if(LIVE_CH)return;
+ sb.realtime.setAuth();
+ LIVE_CH=sb.channel('mizher-admin',{config:{private:true}});
+ LIVE_CH.on('broadcast',{event:'change'},()=>{clearTimeout(LIVE_T);LIVE_T=setTimeout(liveRefresh,600)});
+ let first=true;LIVE_CH.subscribe(st=>{const c=document.querySelector('header .chip');if(c)c.textContent=st==='SUBSCRIBED'?'● Live · Admin':'Admin';if(st==='SUBSCRIBED'){if(!first)liveRefresh();first=false}});
+ setInterval(()=>{if(document.visibilityState==='visible'&&!document.activeElement?.matches('input,textarea,select'))liveRefresh()},20000);
+ new MutationObserver(()=>{if(LIVE_PENDING&&!document.querySelector('.modal'))liveRefresh()}).observe(document.body,{childList:true});
+}
+function liveStop(){if(LIVE_CH){sb.removeChannel(LIVE_CH);LIVE_CH=null}}
+sb.auth.onAuthStateChange((ev,session)=>{if(session&&S.user)liveStart();if(ev==='SIGNED_OUT')liveStop()});
+const _go=go;go=function(v){const r=_go(v);if(S.user)liveStart();return r};
+boot();
+</script>
+</body>
+</html>
