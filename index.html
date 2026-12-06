@@ -64,7 +64,7 @@ tr:hover td{background:#fbfdfd}
 .box h3 button{border:0;background:none;font-size:20px;color:var(--mut)}
 .form{padding:20px 22px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .form label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#47575e;font-weight:500}
-.form label.w{grid-column:1/-1}.form label.chk{flex-direction:row;align-items:center}
+.form label.w,.form .imgw{grid-column:1/-1}.form .imgw{display:flex;flex-direction:column;gap:6px}.form label.chk{flex-direction:row;align-items:center}
 .form input,.form select,.form textarea{border:1px solid #dbe4e7;border-radius:9px;padding:9px 11px;color:var(--tx);font-weight:400}
 .form textarea{min-height:80px;resize:vertical}
 .foot{padding:14px 22px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:10px}
@@ -76,6 +76,11 @@ tr:hover td{background:#fbfdfd}
 .err{background:var(--badbg);color:#b91c1c;padding:10px 12px;border-radius:9px;margin-bottom:14px;font-size:13px}
 .toast{position:fixed;bottom:22px;right:22px;background:#13232a;color:#fff;padding:12px 16px;border-radius:10px;z-index:30;box-shadow:0 8px 24px #0003}
 .toast.e{background:var(--bad)}
+.imgf{display:flex;gap:12px;align-items:center;border:1px dashed #c9d6da;border-radius:10px;padding:10px;background:#f8fafb}
+.imgf .pv{width:72px;height:72px;border-radius:10px;object-fit:cover;background:#eef2f4;flex:none;display:flex;align-items:center;justify-content:center;color:#9aa9af;overflow:hidden}
+.imgf .pv img{width:100%;height:100%;object-fit:cover}.imgf .pv svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6}
+.imgf .ac{display:flex;flex-direction:column;gap:6px;min-width:0}.imgf .rw{display:flex;gap:8px;flex-wrap:wrap}.imgf .st{font-size:11.5px;color:#7a8a91;font-weight:400}.imgf .st.e{color:var(--bad)}
+.imgf input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.imgf .btn{cursor:pointer;padding:6px 10px;font-size:12.5px}
 .thumb{width:34px;height:34px;border-radius:8px;object-fit:cover;background:#eef2f4;vertical-align:middle}
 .burger{display:none;border:0;background:none}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -134,40 +139,40 @@ const listingCols=extra=>[...extra,C('verified','Verified',bool),C('status','Sta
 const R={
  doctors:{t:'doctors',title:'Doctors',icon:'steth',search:['name_en','name_ar','specialty_en','phone'],moder:true,order:'created_at',
   cols:listingCols([C('name_en','Name (EN)'),C('specialty_en','Specialty'),C('phone','Phone'),C('rating','Rating',v=>`⭐ ${v??0}`)]),
-  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('specialty_en','Specialty (EN)'),F('specialty_ar','Specialty (AR)'),F('gender','Gender','select',['male','female']),F('phone','Phone'),F('license_number','License number'),F('experience_years','Experience (years)','number'),F('consultation_fee','Consultation fee (JOD)','number'),F('fee_message','Message fee','number'),F('fee_voice','Voice fee','number'),F('fee_video','Video fee','number'),F('location_en','Location (EN)'),F('location_ar','Location (AR)'),F('clinic_name_en','Clinic (EN)'),F('clinic_name_ar','Clinic (AR)'),F('clinic_address','Clinic address','text'),F('photo_url','Photo URL'),F('bio_en','Bio (EN)','textarea'),F('bio_ar','Bio (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('available_today','Available today','bool'),F('active_message','Message consults','bool'),F('active_voice','Voice consults','bool'),F('active_video','Video consults','bool')]},
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('specialty_en','Specialty (EN)'),F('specialty_ar','Specialty (AR)'),F('gender','Gender','select',['male','female']),F('phone','Phone'),F('license_number','License number'),F('experience_years','Experience (years)','number'),F('consultation_fee','Consultation fee (JOD)','number'),F('fee_message','Message fee','number'),F('fee_voice','Voice fee','number'),F('fee_video','Video fee','number'),F('location_en','Location (EN)'),F('location_ar','Location (AR)'),F('clinic_name_en','Clinic (EN)'),F('clinic_name_ar','Clinic (AR)'),F('clinic_address','Clinic address','text'),F('photo_url','Photo','image'),F('bio_en','Bio (EN)','textarea'),F('bio_ar','Bio (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('available_today','Available today','bool'),F('active_message','Message consults','bool'),F('active_voice','Voice consults','bool'),F('active_video','Video consults','bool')]},
  therapists:{t:'therapists',title:'Psychotherapists',icon:'brain',search:['name_en','name_ar','city','license_number','phone'],moder:true,order:'created_at',
   cols:listingCols([C('name_en','Name (EN)'),C('professional_title_en','Title'),C('city','City'),C('license_number','License'),C('phone','Phone'),C('featured','Featured',bool)]),
-  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('professional_title_en','Title (EN)'),F('professional_title_ar','Title (AR)'),F('gender','Gender','select',['male','female']),F('phone','Phone'),F('email','Email'),F('city','City'),F('license_number','License number'),F('license_authority','License authority'),F('experience_years','Experience (years)','number'),F('session_minutes','Session minutes','number'),F('fee_message','Message fee','number'),F('fee_voice','Voice fee','number'),F('fee_video','Video fee','number'),F('fee_in_person','In-person fee','number'),F('approaches','Approaches (comma separated)','list'),F('concerns','Concerns (comma separated)','list'),F('languages','Languages (comma separated)','list'),F('age_groups','Age groups (comma separated)','list'),F('photo_url','Photo URL'),F('session_location','Session location'),F('bio_en','Bio (EN)','textarea'),F('bio_ar','Bio (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('featured','Featured','bool'),F('accepting_new_clients','Accepting new clients','bool')]},
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('professional_title_en','Title (EN)'),F('professional_title_ar','Title (AR)'),F('gender','Gender','select',['male','female']),F('phone','Phone'),F('email','Email'),F('city','City'),F('license_number','License number'),F('license_authority','License authority'),F('experience_years','Experience (years)','number'),F('session_minutes','Session minutes','number'),F('fee_message','Message fee','number'),F('fee_voice','Voice fee','number'),F('fee_video','Video fee','number'),F('fee_in_person','In-person fee','number'),F('approaches','Approaches (comma separated)','list'),F('concerns','Concerns (comma separated)','list'),F('languages','Languages (comma separated)','list'),F('age_groups','Age groups (comma separated)','list'),F('photo_url','Photo','image'),F('session_location','Session location'),F('bio_en','Bio (EN)','textarea'),F('bio_ar','Bio (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('featured','Featured','bool'),F('accepting_new_clients','Accepting new clients','bool')]},
  hospitals:{t:'hospitals',title:'Hospitals',icon:'hosp',search:['name_en','name_ar','city','phone'],moder:true,order:'created_at',
   cols:listingCols([C('name_en','Name (EN)'),C('city','City'),C('phone','Phone'),C('type','Type')]),
-  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('type','Type','select',['hospital','clinic','medical_center']),F('city','City'),F('phone','Phone'),F('email','Email'),F('website','Website'),F('address_en','Address (EN)'),F('address_ar','Address (AR)'),F('consultation_fee','Consultation fee (JOD)','number'),F('beds_count','Beds','number'),F('established_year','Established','number'),F('photo_url','Photo URL'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('featured','Featured','bool')]},
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('type','Type','select',['hospital','clinic','medical_center']),F('city','City'),F('phone','Phone'),F('email','Email'),F('website','Website'),F('address_en','Address (EN)'),F('address_ar','Address (AR)'),F('consultation_fee','Consultation fee (JOD)','number'),F('beds_count','Beds','number'),F('established_year','Established','number'),F('photo_url','Photo','image'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('featured','Featured','bool')]},
  labs:{t:'labs',title:'Labs',icon:'lab',search:['name_en','name_ar','city','phone'],moder:true,order:'created_at',
   cols:listingCols([C('name_en','Name (EN)'),C('city','City'),C('phone','Phone'),C('rating','Rating',v=>`⭐ ${v??0}`)]),
-  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('city','City'),F('phone','Phone'),F('email','Email'),F('address_en','Address (EN)'),F('address_ar','Address (AR)'),F('working_hours','Working hours'),F('consultation_fee','Visit fee (JOD)','number'),F('photo_url','Photo URL'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('home_visit','Home visits','bool')]},
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('city','City'),F('phone','Phone'),F('email','Email'),F('address_en','Address (EN)'),F('address_ar','Address (AR)'),F('working_hours','Working hours'),F('consultation_fee','Visit fee (JOD)','number'),F('photo_url','Photo','image'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool'),F('home_visit','Home visits','bool')]},
  retailers:{t:'retailers',title:'Retailers',icon:'bag',search:['name_en','name_ar','city','phone','type'],moder:true,order:'created_at',
   cols:listingCols([C('name_en','Name (EN)'),C('type','Type'),C('city','City'),C('phone','Phone')]),
-  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('type','Type','select',['pharmacy','medical_store','optics','other']),F('city','City'),F('phone','Phone'),F('address_en','Address (EN)'),F('address_ar','Address (AR)'),F('logo_url','Logo URL'),F('delivery_fee','Delivery fee (JOD)','number'),F('delivery_fee_enabled','Charge delivery fee','bool'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool')]},
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('type','Type','select',['pharmacy','medical_store','optics','other']),F('city','City'),F('phone','Phone'),F('address_en','Address (EN)'),F('address_ar','Address (AR)'),F('logo_url','Logo','image'),F('delivery_fee','Delivery fee (JOD)','number'),F('delivery_fee_enabled','Charge delivery fee','bool'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('rating','Rating','number'),F('status','Status','select',STATUS_L),F('verified','Verified','bool')]},
  products:{t:'retailer_products',title:'Products',icon:'box',search:['name_en','name_ar','category','sku'],order:'created_at',
   cols:[C('name_en','Name (EN)'),C('retailer_id','Retailer',(v)=>esc(LOOK.retailers[v]||v)),C('category','Category'),C('price','Price (JOD)',money),C('stock_quantity','Stock'),C('is_active','Active',bool)],
-  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('retailer_id','Retailer','retailer'),F('category','Category'),F('price','Price (JOD)','number'),F('original_price','Original price','number'),F('stock_quantity','Stock','number'),F('unit','Unit'),F('sku','SKU'),F('image_url','Image URL'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('is_active','Active','bool'),F('in_stock','In stock','bool'),F('requires_prescription','Needs prescription','bool'),F('doctor_recommended','Doctor recommended','bool'),F('local_product','Local product','bool')]},
+  form:[F('name_en','Name (EN)'),F('name_ar','Name (AR)'),F('retailer_id','Retailer','retailer'),F('category','Category'),F('price','Price (JOD)','number'),F('original_price','Original price','number'),F('stock_quantity','Stock','number'),F('unit','Unit'),F('sku','SKU'),F('image_url','Image','image'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('is_active','Active','bool'),F('in_stock','In stock','bool'),F('requires_prescription','Needs prescription','bool'),F('doctor_recommended','Doctor recommended','bool'),F('local_product','Local product','bool')]},
  packages:{t:'treatment_packages',title:'Treatment Packages',icon:'plane',search:['title_en','title_ar','category','hospital_name'],order:'created_at',
   cols:[C('title_en','Title (EN)'),C('category','Category'),C('hospital_name','Hospital'),C('duration_days','Days'),C('price','Price',money),C('featured','Featured',bool)],
-  form:[F('title_en','Title (EN)'),F('title_ar','Title (AR)'),F('category','Category'),F('hospital_name','Hospital'),F('price','Price (JOD)','number'),F('duration_days','Duration (days)','number'),F('image_url','Image URL'),F('rating','Rating','number'),F('inclusions','Inclusions EN (comma separated)','list'),F('inclusions_ar','Inclusions AR (comma separated)','list'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('featured','Featured','bool')]},
+  form:[F('title_en','Title (EN)'),F('title_ar','Title (AR)'),F('category','Category'),F('hospital_name','Hospital'),F('price','Price (JOD)','number'),F('duration_days','Duration (days)','number'),F('image_url','Image','image'),F('rating','Rating','number'),F('inclusions','Inclusions EN (comma separated)','list'),F('inclusions_ar','Inclusions AR (comma separated)','list'),F('description_en','Description (EN)','textarea'),F('description_ar','Description (AR)','textarea'),F('featured','Featured','bool')]},
  users:{t:'profiles',title:'Users',icon:'users',search:['full_name','email','phone'],order:'created_at',noAdd:true,
   cols:[C('full_name','Name'),C('email','Email'),C('phone','Phone'),C('id','Role',v=>pill(ROLES[v]||'user')),C('created_at','Joined',fmtD)],
   form:[F('full_name','Full name'),F('phone','Phone'),F('__role','Role','select',['user','admin'])]},
  posts:{t:'community_posts',title:'Community Posts',icon:'msg',search:['author_name','content_en','content_ar','category'],order:'created_at',
   cols:[C('author_name','Author'),C('author_specialty','Type'),C('category','Category'),C('content_en','Content',(v,r)=>esc((v||r.content_ar||'').slice(0,60))),C('likes_count','Likes'),C('is_verified_doctor','Verified Dr.',bool)],
-  form:[F('author_name','Author'),F('author_specialty','Author type / specialty'),F('category','Category'),F('author_photo','Author photo URL'),F('image_url','Image URL'),F('content_en','Content (EN)','textarea'),F('content_ar','Content (AR)','textarea'),F('is_verified_doctor','Verified doctor','bool')]},
+  form:[F('author_name','Author'),F('author_specialty','Author type / specialty'),F('category','Category'),F('author_photo','Author photo','image'),F('image_url','Image','image'),F('content_en','Content (EN)','textarea'),F('content_ar','Content (AR)','textarea'),F('is_verified_doctor','Verified doctor','bool')]},
  promos:{t:'promo_codes',title:'Promo Codes',icon:'tag',search:['code'],order:'created_at',
   cols:[C('code','Code'),C('discount_type','Type'),C('discount_value','Value',(v,r)=>r.discount_type==='percentage'?`${v}%`:money(v)),C('min_order_amount','Min order',money),C('uses_count','Used',(v,r)=>`${v}${r.max_uses?' / '+r.max_uses:''}`),C('expires_at','Expires',fmtD),C('is_active','Active',bool)],
   form:[F('code','Code'),F('discount_type','Type','select',['percentage','fixed']),F('discount_value','Value','number'),F('min_order_amount','Minimum order (JOD)','number'),F('max_uses','Max uses (0 = unlimited)','number'),F('expires_at','Expires','date'),F('is_active','Active','bool')]},
  social:{t:'social_feed',title:'Social Feed',icon:'insta',search:['title','platform'],order:'sort_order',asc:true,
   cols:[C('image_url','',v=>v?`<img class="thumb" src="${esc(v)}">`:''),C('title','Title'),C('platform','Platform'),C('post_url','Link',v=>v?`<a href="${esc(v)}" target="_blank">Open</a>`:'—'),C('sort_order','Order'),C('is_active','Active',bool)],
-  form:[F('title','Title'),F('platform','Platform','select',['instagram','facebook','tiktok','youtube','x','linkedin']),F('post_url','Post link'),F('image_url','Image URL'),F('sort_order','Order','number'),F('is_active','Active','bool')]},
+  form:[F('title','Title'),F('platform','Platform','select',['instagram','facebook','tiktok','youtube','x','linkedin']),F('post_url','Post link'),F('image_url','Image','image'),F('sort_order','Order','number'),F('is_active','Active','bool')]},
  banners:{t:'promo_banners',title:'Promo Banners',icon:'img',search:['title_en','title_ar'],order:'sort_order',asc:true,
   cols:[C('image_url','',v=>v?`<img class="thumb" src="${esc(v)}">`:''),C('title_en','Title (EN)'),C('title_ar','Title (AR)'),C('link_url','Link'),C('sort_order','Order'),C('is_active','Active',bool)],
-  form:[F('title_en','Title (EN)'),F('title_ar','Title (AR)'),F('subtitle_en','Subtitle (EN)'),F('subtitle_ar','Subtitle (AR)'),F('image_url','Image URL'),F('link_url','Link (e.g. #/doctors)'),F('sort_order','Order','number'),F('is_active','Active','bool')]},
+  form:[F('title_en','Title (EN)'),F('title_ar','Title (AR)'),F('subtitle_en','Subtitle (EN)'),F('subtitle_ar','Subtitle (AR)'),F('image_url','Image','image'),F('link_url','Link (e.g. #/doctors)'),F('sort_order','Order','number'),F('is_active','Active','bool')]},
  messages:{t:'contact_messages',title:'Contact Messages',icon:'mail',search:['name','email','message'],order:'created_at',noAdd:true,noEdit:true,
   cols:[C('name','Name'),C('email','Email'),C('message','Message',v=>esc((v||'').slice(0,80))),C('created_at','Received',fmtD)],form:[]}
 };
@@ -181,7 +186,7 @@ const BK={
  orders:{t:'orders',label:'Retailer Orders',icon:'cart',search:['customer_name','customer_phone','city','promo_code'],
   cols:[C('customer_name','Customer'),C('customer_phone','Phone'),C('city','City'),C('items','Items',v=>Array.isArray(v)?v.length:0),C('total_amount','Total',money),C('payment_method','Payment'),C('created_at','Date',fmtD),C('status','Status',pill)],statuses:['pending','processing','delivered','cancelled']}
 };
-const NAV=[['overview','Overview','grid'],['doctors'],['therapists'],['hospitals'],['labs'],['retailers'],['products'],['packages'],['users'],['bookings','Bookings & Orders','file'],['posts'],['creds','Provider Credentials','key'],['promos'],['social'],['banners'],['messages']];
+const NAV=[['overview','Overview','grid'],['doctors'],['therapists'],['hospitals'],['labs'],['retailers'],['products'],['packages'],['users'],['admins','Admins','shield'],['bookings','Bookings & Orders','file'],['posts'],['creds','Provider Credentials','key'],['promos'],['social'],['banners'],['messages']];
 const S={user:null,name:'',view:'overview',rows:[],q:'',fstat:'',bk:'doctor',bkCounts:{},creds:[]};
 let LOOK={retailers:{},doctors:{},hospitals:{},labs:{},therapists:{}},ROLES={};
 const $=s=>document.querySelector(s);
@@ -195,7 +200,7 @@ async function boot(){
  if(!role){await sb.auth.signOut();return renderLogin('This account is not an admin.')}
  S.user=u.user;const {data:p}=await sb.from('profiles').select('full_name').eq('id',u.user.id).maybeSingle();
  S.name=p?.full_name||u.user.email;
- const h=location.hash.slice(1);if(h&&(R[h]||h==='bookings'||h==='creds'||h==='overview'))S.view=h;
+ const h=location.hash.slice(1);if(h&&(R[h]||h==='bookings'||h==='creds'||h==='admins'||h==='overview'))S.view=h;
  await loadLookups();renderShell();go(S.view);
 }
 function renderLogin(err){
@@ -219,8 +224,8 @@ function renderShell(){
 }
 function go(v){S.view=v;S.q='';S.fstat='';location.hash=v;
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- $('#ht').textContent=v==='overview'?'Overview':v==='bookings'?'Bookings & Orders':v==='creds'?'Provider Credentials':R[v].title;
- if(v==='overview')return overview(); if(v==='bookings')return bookings(); if(v==='creds')return creds(); listView();
+ $('#ht').textContent=v==='overview'?'Overview':v==='bookings'?'Bookings & Orders':v==='creds'?'Provider Credentials':v==='admins'?'Admins':R[v].title;
+ if(v==='overview')return overview(); if(v==='bookings')return bookings(); if(v==='creds')return creds(); if(v==='admins')return admins(); listView();
 }
 const cnt=async(t,f)=>{let q=sb.from(t).select('*',{count:'exact',head:true});if(f)q=q.eq(f[0],f[1]);const {count}=await q;return count||0};
 async function overview(){
@@ -258,28 +263,66 @@ async function listView(){
   const patch=a==='ok'?{status:'approved'}:a==='rej'?{status:'rejected'}:{verified:!r.verified};
   const {data:ud,error}=await sb.from(cfg.t).update(patch).eq('id',r.id).select('id');if(error)return toast(error.message,1);if(!ud||!ud.length)return toast('Not saved: no permission or record not found',1);Object.assign(r,patch);if(a==='ok'&&'owner_user_id' in r&&!r.owner_user_id&&!r.created_by_id)toast('Approved — but no account is linked. Link the provider account from Provider Credentials so they can open their console.',1);else toast('Saved');draw();};
 }
+// Columns the database refuses to store empty: an empty field keeps the stored value (edit) or the database default (add).
+const REQ={doctors:['name_en','name_ar','specialty_en','specialty_ar','consultation_fee','rating','experience_years','status'],therapists:['name_en','name_ar','status'],hospitals:['name_en','name_ar','consultation_fee','rating','status','type'],labs:['name_en','name_ar','consultation_fee','rating','status'],retailers:['name_en','name_ar','type','status','rating','delivery_fee'],retailer_products:['retailer_id','name_en','name_ar','price','stock_quantity','rating'],treatment_packages:['title_en','title_ar','price','rating'],community_posts:['author_name'],promo_codes:['code','discount_type','discount_value','min_order_amount','max_uses'],social_feed:['title','platform','sort_order'],promo_banners:['title_en','title_ar','sort_order']};
+// Values pre-filled when the admin adds a new entry.
+const ADD_DEF={status:'approved',active_message:true,active_voice:true,active_video:true,available_today:true,is_active:true,in_stock:true,accepting_new_clients:true};
+const rlsMsg=m=>/row-level security|permission denied/i.test(m||'')?'No permission: sign out and sign in again with the admin account. ('+m+')':m;
+// Image upload: same place and link style the platform itself uses (private "uploads" bucket + long-lived link)
+const IMG_MAX=8*1024*1024,IMG_EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'},IMG_TTL=31536e4;
+async function shrinkImage(file){
+ if(file.type==='image/gif'||typeof createImageBitmap!=='function')return file;
+ try{const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  if(k===1&&file.size<=600*1024)return file;
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,file.type==='image/jpeg'?'image/jpeg':'image/webp',.86));
+  return b&&IMG_EXT[b.type]&&b.size<file.size?b:file}catch(_){return file}}
+async function uploadImage(file){
+ if(!IMG_EXT[file.type])throw Error('Please choose a JPG, PNG, WebP or GIF image');
+ if(file.size>IMG_MAX)throw Error('Image is larger than 8 MB');
+ if(!S.user)throw Error('Sign in again before uploading');
+ const b=await shrinkImage(file);
+ const path=`${S.user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${IMG_EXT[b.type]}`;
+ const up=await sb.storage.from('uploads').upload(path,b,{contentType:b.type,upsert:false,cacheControl:'31536000'});
+ if(up.error)throw Error(up.error.message||'Upload failed');
+ const sg=await sb.storage.from('uploads').createSignedUrl(path,IMG_TTL);
+ if(sg.error||!sg.data?.signedUrl)throw Error(sg.error?.message||'Upload failed');
+ return sg.data.signedUrl}
 function openForm(cfg,row,done){
  const isUser=cfg.t==='profiles';const v=row||{};
- const fld=f=>{const val=f.k==='__role'?(ROLES[v.id]||'user'):v[f.k];
+ const fld=f=>{const val=f.k==='__role'?(ROLES[v.id]||'user'):(!row&&f.k in ADD_DEF&&(f.k!=='status'||cfg.moder))?ADD_DEF[f.k]:v[f.k];
   if(f.t==='bool')return `<label class="chk"><input type="checkbox" name="${f.k}" ${val?'checked':''}> ${esc(f.l)}</label>`;
   if(f.t==='textarea')return `<label class="w">${esc(f.l)}<textarea name="${f.k}">${esc(val)}</textarea></label>`;
   if(f.t==='select')return `<label>${esc(f.l)}<select name="${f.k}"><option value=""></option>${f.o.map(o=>`<option ${val===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
   if(f.t==='retailer')return `<label>${esc(f.l)}<select name="${f.k}" required>${Object.entries(LOOK.retailers).map(([id,n])=>`<option value="${esc(id)}" ${val===id?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
   if(f.t==='list')return `<label class="w">${esc(f.l)}<input name="${f.k}" value="${esc(arr(val))}"></label>`;
+  if(f.t==='image')return `<div class="w imgw"><label>${esc(f.l)}</label><div class="imgf" data-img="${f.k}"><input type="hidden" name="${f.k}" value="${esc(val)}"><div class="pv">${val?`<img src="${esc(val)}" alt="">`:ic('img')}</div><div class="ac"><div class="rw"><label class="btn">${ic('plus')}<span data-lb>${val?'Change image':'Upload image'}</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><button type="button" class="btn" data-rm ${val?'':'hidden'}>Remove</button></div><span class="st">JPG, PNG, WebP or GIF — up to 8 MB</span></div></div></div>`;
   if(f.t==='date')return `<label>${esc(f.l)}<input type="date" name="${f.k}" value="${val?String(val).slice(0,10):''}"></label>`;
   return `<label>${esc(f.l)}<input type="${f.t}" step="any" name="${f.k}" value="${esc(val)}"></label>`};
  const m=document.createElement('div');m.className='modal';
  m.innerHTML=`<form class="box"><h3>${row?'Edit':'Add'} — ${esc(cfg.title)}<button type="button" data-x>×</button></h3><div class="form">${cfg.form.map(fld).join('')}</div><div class="foot"><button type="button" class="btn" data-x>Cancel</button><button class="btn p">Save</button></div></form>`;
  document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.hasAttribute('data-x'))m.remove()};
- m.querySelector('form').onsubmit=async e=>{e.preventDefault();const fm=e.target;const out={};let role=null;
+ let busy=0;const saveBtn=m.querySelector('.foot .btn.p');
+ m.querySelectorAll('[data-img]').forEach(box=>{const hid=box.querySelector('input[type=hidden]'),fi=box.querySelector('input[type=file]'),pv=box.querySelector('.pv'),st=box.querySelector('.st'),rm=box.querySelector('[data-rm]'),lb=box.querySelector('[data-lb]');const hint=st.textContent;
+  const show=u=>{pv.innerHTML=u?'<img alt="">':ic('img');if(u)pv.firstChild.src=u;rm.hidden=!u;lb.textContent=u?'Change image':'Upload image'};
+  rm.onclick=()=>{hid.value='';show('');st.className='st';st.textContent=hint};
+  fi.onchange=async()=>{const file=fi.files[0];fi.value='';if(!file)return;const prev=hid.value;
+   busy++;saveBtn.disabled=true;st.className='st';st.textContent='Uploading…';show(URL.createObjectURL(file));
+   try{hid.value=await uploadImage(file);show(hid.value);st.textContent='Uploaded ✓'}
+   catch(err){show(prev);st.className='st e';st.textContent=rlsMsg(err.message||'Upload failed')}
+   finally{busy--;saveBtn.disabled=busy>0}}});
+ m.querySelector('form').onsubmit=async e=>{e.preventDefault();if(busy)return toast('Please wait for the image to finish uploading',1);const fm=e.target;const out={};let role=null;
   for(const f of cfg.form){const el=fm.elements[f.k];if(f.k==='__role'){role=el.value||'user';continue}
    if(f.t==='bool')out[f.k]=el.checked;else if(f.t==='number')out[f.k]=el.value===''?null:Number(el.value);
    else if(f.t==='list')out[f.k]=el.value.split(',').map(s=>s.trim()).filter(Boolean);
    else if(f.t==='date')out[f.k]=el.value||null;else out[f.k]=el.value===''?null:el.value}
   if(cfg.t==='promo_codes'&&out.code)out.code=out.code.toUpperCase();
   for(const k of ['name_en','name_ar','title_en','title_ar','specialty_en','specialty_ar','author_name','code'])if(k in out&&out[k]==null)out[k]='';
-  let res=row?await sb.from(cfg.t).update(out).eq('id',row.id):await sb.from(cfg.t).insert(out);
-  if(res.error)return toast(res.error.message,1);
+  for(const k of Object.keys(out))if(out[k]==null&&(!row||(REQ[cfg.t]||[]).includes(k)))delete out[k];
+  if(cfg.t==='promo_codes'&&!row&&!out.code)return toast('Code is required',1);
+  let res=row?await sb.from(cfg.t).update(out).eq('id',row.id).select('id'):await sb.from(cfg.t).insert(out).select('id');
+  if(res.error)return toast(rlsMsg(res.error.message),1);
+  if(!res.data||!res.data.length)return toast('Not saved: no permission or record not found',1);
   if(isUser&&role&&role!==(ROLES[row.id]||'user')){
    if(row.id===S.user.id&&role!=='admin')return toast('You cannot remove your own admin role',1);
    const r2=role==='admin'?await sb.from('user_roles').insert({user_id:row.id,role:'admin'}):await sb.from('user_roles').delete().eq('user_id',row.id).eq('role','admin');
@@ -296,7 +339,7 @@ async function bookings(){
  ct.innerHTML=`<div class="tabs">${keys.map((k,i)=>`<button data-k="${k}" class="${S.bk===k?'on':''}">${ic(BK[k].icon)} ${BK[k].label} <span class="c">${counts[i]}</span></button>`).join('')}</div>`+toolbar(cfg,S.rows.length)+'<div id="tw"></div>';
  draw();bindBar(cfg,draw,bookings);
  ct.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.bk=b.dataset.k;S.q='';S.fstat='';bookings()}};
- $('#tw').onchange=async e=>{const s=e.target.closest('select[data-id]');if(!s)return;const {error}=await sb.from(cfg.t).update({status:s.value}).eq('id',s.dataset.id);if(error){toast(error.message,1);return bookings()}S.rows.find(x=>String(x.id)===s.dataset.id).status=s.value;toast('Status updated')};
+ $('#tw').onchange=async e=>{const s=e.target.closest('select[data-id]');if(!s)return;const {data:ud,error}=await sb.from(cfg.t).update({status:s.value}).eq('id',s.dataset.id).select('id');if(error||!ud||!ud.length){toast(error?rlsMsg(error.message):'Not saved: no permission or record not found',1);return bookings()}S.rows.find(x=>String(x.id)===s.dataset.id).status=s.value;toast('Status updated')};
  $('#tw').onclick=async e=>{const b=e.target.closest('button[data-del]');if(!b||!confirm('Delete this record permanently?'))return;const {data:dd,error}=await sb.from(cfg.t).delete().eq('id',b.dataset.del).select('id');if(error)return toast(error.message,1);if(!dd||!dd.length)return toast('Not deleted: record not found or no permission',1);toast('Deleted');bookings()};
 }
 async function creds(){
@@ -314,8 +357,55 @@ async function creds(){
  draw();$('#q').oninput=e=>{S.q=e.target.value;draw()};$('#rf').onclick=creds;
  $('#cw').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=all[+b.dataset.i];const act=b.dataset.a;
   if(act==='reset'){const em=pm[a.owner_user_id].email;const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:SUPABASE_URL.replace(/^.*$/,location.origin)+'/#/reset-password'});return error?toast(error.message,1):toast('Reset email sent to '+em)}
-  if(act==='link'){const em=prompt('Email of the account that should own "'+a.name_en+'":');if(!em)return;const {data:p}=await sb.from('profiles').select('id').ilike('email',em.trim()).maybeSingle();if(!p)return toast('No user with that email',1);const {error}=await sb.from(a.k[0]).update({owner_user_id:p.id}).eq('id',a.id);if(error)return toast(error.message,1);toast('Account linked');return creds()}
+  if(act==='link'){const em=prompt('Email of the account that should own "'+a.name_en+'":');if(!em)return;const {data:p}=await sb.from('profiles').select('id').ilike('email',em.trim()).maybeSingle();if(!p)return toast('No user with that email',1);const {data:ld,error}=await sb.from(a.k[0]).update({owner_user_id:p.id}).eq('id',a.id).select('id');if(error)return toast(rlsMsg(error.message),1);if(!ld||!ld.length)return toast('Not linked: no permission or record not found',1);toast('Account linked');return creds()}
   const {data:ud,error}=await sb.from(a.k[0]).update({status:act==='ok'?'approved':'rejected'}).eq('id',a.id).select('id');if(error)return toast(error.message,1);if(!ud||!ud.length)return toast('Not saved: no permission or record not found',1);if(act==='ok'&&!a.owner_user_id)toast('Approved — link an account by email so the provider can sign in.',1);else toast('Saved');creds()};
+}
+// ===== Admin accounts (created, edited and deleted through the Mizher platform's secure service) =====
+const ADMIN_API=['https://project--7333c8e5-958c-4b29-8e40-3ae4ba89300f.lovable.app','https://project--7333c8e5-958c-4b29-8e40-3ae4ba89300f-dev.lovable.app'].map(b=>b+'/api/public/admin-users');
+let ADMIN_API_OK=null;
+const ADMIN_ERR={unauthorized:'Your session has expired. Sign in again.',forbidden:'Only admins can manage admin accounts.',bad_request:'Check the details: a valid email, a name, and a password of at least 8 characters.',email_exists:'An account with this email already exists. To make it an admin, open Users and change its role.',weak_password:'This password is too weak. Choose a longer or less common one.',not_found:'This admin account no longer exists.',self:'You cannot delete your own account.',owner:'The platform owner account can only be changed by the owner.',failed:'The request could not be completed. Try again.'};
+async function adminApi(body){
+ const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error(ADMIN_ERR.unauthorized);
+ const urls=ADMIN_API_OK?[ADMIN_API_OK]:ADMIN_API;
+ for(const u of urls){let j=null;
+  try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify(body)});j=await r.json()}catch(e){continue}
+  if(!j||typeof j.ok!=='boolean')continue;
+  ADMIN_API_OK=u;if(!j.ok)throw new Error(ADMIN_ERR[j.reason]||ADMIN_ERR.failed);return j}
+ ADMIN_API_OK=null;throw new Error('Could not reach the Mizher platform. Check your internet connection and try again.');
+}
+const OWNER_EMAIL='mizher@medicalhub.com';
+const fmtDT=v=>v?new Date(v).toLocaleString():'Never';
+async function admins(){
+ const ct=$('#ct');if(!ct.querySelector('#aw'))ct.innerHTML='<div class="empty">Loading…</div>';
+ let list=[];
+ try{list=(await adminApi({action:'list'})).admins}catch(err){ct.innerHTML=`<div class="err">${esc(err.message)}</div><button class="btn" id="rf">${ic('refresh')} Try again</button>`;$('#rf').onclick=admins;return}
+ if(S.view!=='admins')return;
+ const locked=a=>(a.email||'').toLowerCase()===OWNER_EMAIL&&a.id!==S.user.id;
+ const draw=()=>{const q=S.q.toLowerCase();const rows=list.filter(a=>!q||[a.full_name,a.email,a.phone].join(' ').toLowerCase().includes(q));
+  $('#n').textContent=rows.length+' admins';
+  $('#aw').innerHTML=`<div class="tbl"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Created</th><th>Last sign-in</th><th>Actions</th></tr></thead><tbody>${rows.length?rows.map(a=>`<tr><td>${esc(a.full_name)||'—'} ${a.id===S.user.id?'<span class="pill admin">You</span>':''}${(a.email||'').toLowerCase()===OWNER_EMAIL?' <span class="pill approved">Owner</span>':''}</td><td>${esc(a.email)}</td><td>${esc(a.phone)||'—'}</td><td>${fmtD(a.created_at)}</td><td>${esc(fmtDT(a.last_sign_in_at))}</td><td><div class="acts">${locked(a)?'<span class="cnt">Protected</span>':`<button data-a="ed" data-id="${esc(a.id)}" title="Edit">${ic('edit')}</button>${a.id===S.user.id||(a.email||'').toLowerCase()===OWNER_EMAIL?'':`<button class="a-del" data-a="del" data-id="${esc(a.id)}" title="Delete">${ic('del')}</button>`}`}</div></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No admins found</td></tr>'}</tbody></table></div>`};
+ ct.innerHTML=`<div class="bar"><div class="search">${ic('search')}<input id="q" placeholder="Search admins..." value="${esc(S.q)}"></div><span class="cnt" id="n"></span><button class="btn" id="rf" title="Refresh">${ic('refresh')}</button><button class="btn p" id="add">${ic('plus')} Add Admin</button></div><p class="cnt" style="margin:0 0 14px">Admins sign in to this panel with the email and password you set here, and can manage everything on the platform.</p><div id="aw"></div>`;
+ draw();$('#q').oninput=e=>{S.q=e.target.value;draw()};$('#rf').onclick=admins;$('#add').onclick=()=>adminForm(null,admins);
+ $('#aw').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=list.find(x=>x.id===b.dataset.id);if(!a)return;
+  if(b.dataset.a==='ed')return adminForm(a,admins);
+  if(!confirm('Delete the admin account '+a.email+' permanently? This person will no longer be able to sign in.'))return;
+  b.disabled=true;try{await adminApi({action:'delete',id:a.id});toast('Admin deleted');admins()}catch(err){b.disabled=false;toast(err.message,1)}};
+}
+function adminForm(row,done){
+ const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<form class="box" autocomplete="off"><h3>${row?'Edit':'Add'} — Admin<button type="button" data-x>×</button></h3><div class="form"><label>Full name<input name="full_name" required maxlength="100" value="${esc(row?.full_name)}"></label><label>Phone<input name="phone" maxlength="30" value="${esc(row?.phone)}"></label><label class="w">Email<input name="email" type="email" required maxlength="255" autocomplete="off" value="${esc(row?.email)}"></label><label class="w">${row?'New password (leave empty to keep the current one)':'Password (at least 8 characters)'}<input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" ${row?'':'required'}></label><label class="w chk"><input type="checkbox" data-show> Show password</label></div><div class="foot"><button type="button" class="btn" data-x>Cancel</button><button class="btn p">Save</button></div></form>`;
+ document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.hasAttribute('data-x'))m.remove()};
+ const fm=m.querySelector('form'),btn=m.querySelector('.foot .btn.p');
+ m.querySelector('[data-show]').onchange=e=>{fm.elements.password.type=e.target.checked?'text':'password'};
+ fm.onsubmit=async e=>{e.preventDefault();
+  const v={full_name:fm.elements.full_name.value.trim(),phone:fm.elements.phone.value.trim(),email:fm.elements.email.value.trim().toLowerCase(),password:fm.elements.password.value};
+  let body;
+  if(row){body={action:'update',id:row.id};if(v.full_name!==(row.full_name||''))body.full_name=v.full_name;if(v.phone!==(row.phone||''))body.phone=v.phone;if(v.email!==(row.email||'').toLowerCase())body.email=v.email;if(v.password)body.password=v.password;
+   if(Object.keys(body).length===2){m.remove();return}}
+  else body={action:'create',...v};
+  btn.disabled=true;btn.textContent='Saving…';
+  try{await adminApi(body);m.remove();toast(row?'Admin updated':'Admin created — they can sign in now');done()}
+  catch(err){btn.disabled=false;btn.textContent='Save';toast(err.message,1)}};
 }
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&S.user){S.user=null;renderLogin()}});
 // ===== Live sync with the Mizher platform (Supabase Realtime) =====
