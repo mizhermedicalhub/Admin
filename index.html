@@ -182,11 +182,11 @@ const BK={
  hospital:{t:'hospital_bookings',label:'Hospital & Lab Bookings',icon:'hosp',search:['patient_name','patient_phone','service_name'],
   cols:[C('patient_name','Patient'),C('patient_phone','Phone'),C('hospital_id','Provider',(v,r)=>esc(LOOK.hospitals[v]||LOOK.labs[r.lab_id]||'—')),C('service_type','Type'),C('appointment_date','Date'),C('appointment_time','Time'),C('total_amount','Amount',money),C('payment_method','Payment'),C('status','Status',pill)],statuses:BOOK_S},
  therapy:{t:'therapy_sessions',label:'Therapy Sessions',icon:'brain',search:['patient_name','patient_phone','reason'],
-  cols:[C('patient_name','Patient'),C('patient_phone','Phone'),C('therapist_id','Therapist',v=>esc(LOOK.therapists[v]||v)),C('mode','Mode'),C('session_date','Date'),C('session_time','Time'),C('fee','Fee',money),C('payment_status','Payment'),C('status','Status',pill)],statuses:['pending','confirmed','completed','cancelled','no_show']},
+  cols:[C('patient_name','Patient'),C('patient_phone','Phone'),C('therapist_id','Therapist',v=>esc(LOOK.therapists[v]||v)),C('mode','Mode'),C('session_date','Date'),C('session_time','Time'),C('fee','Fee',money),C('fee','Mizher 50%',v=>money(therapySplit(v).platform)),C('fee','Therapist 50%',v=>money(therapySplit(v).therapist)),C('payment_status','Payment'),C('status','Status',pill)],statuses:['pending','confirmed','completed','cancelled','no_show']},
  orders:{t:'orders',label:'Retailer Orders',icon:'cart',search:['customer_name','customer_phone','city','promo_code'],
-  cols:[C('customer_name','Customer'),C('customer_phone','Phone'),C('city','City'),C('items','Items',v=>Array.isArray(v)?v.length:0),C('total_amount','Total',money),C('payment_method','Payment'),C('created_at','Date',fmtD),C('status','Status',pill)],statuses:['pending','processing','delivered','cancelled']}
+  cols:[C('customer_name','Customer'),C('customer_phone','Phone'),C('city','City'),C('items','Items',v=>Array.isArray(v)?v.length:0),C('total_amount','Total',money),C('payment_method','Payment'),C('created_at','Date',fmtD),C('status','Status',pill)],statuses:['pending','processing','shipped','delivered','cancelled']}
 };
-const NAV=[['overview','Overview','grid'],['doctors'],['therapists'],['hospitals'],['labs'],['retailers'],['products'],['packages'],['users'],['admins','Admins','shield'],['bookings','Bookings & Orders','file'],['posts'],['creds','Provider Credentials','key'],['promos'],['social'],['banners'],['messages']];
+const NAV=[['overview','Overview','grid'],['doctors'],['therapists'],['hospitals'],['labs'],['retailers'],['products'],['packages'],['users'],['admins','Admins','shield'],['bookings','Bookings & Orders','file'],['posts'],['creds','Provider Credentials','key'],['promos'],['social'],['banners'],['messages'],['finance','Therapy Earnings (50%)','brain']];
 const S={user:null,name:'',view:'overview',rows:[],q:'',fstat:'',bk:'doctor',bkCounts:{},creds:[]};
 let LOOK={retailers:{},doctors:{},hospitals:{},labs:{},therapists:{}},ROLES={};
 const $=s=>document.querySelector(s);
@@ -200,7 +200,7 @@ async function boot(){
  if(!role){await sb.auth.signOut();return renderLogin('This account is not an admin.')}
  S.user=u.user;const {data:p}=await sb.from('profiles').select('full_name').eq('id',u.user.id).maybeSingle();
  S.name=p?.full_name||u.user.email;
- const h=location.hash.slice(1);if(h&&(R[h]||h==='bookings'||h==='creds'||h==='admins'||h==='overview'))S.view=h;
+ const h=location.hash.slice(1);if(h&&(R[h]||h==='bookings'||h==='creds'||h==='admins'||h==='overview'||h==='finance'))S.view=h;
  await loadLookups();renderShell();go(S.view);
 }
 function renderLogin(err){
@@ -224,8 +224,8 @@ function renderShell(){
 }
 function go(v){S.view=v;S.q='';S.fstat='';location.hash=v;
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- $('#ht').textContent=v==='overview'?'Overview':v==='bookings'?'Bookings & Orders':v==='creds'?'Provider Credentials':v==='admins'?'Admins':R[v].title;
- if(v==='overview')return overview(); if(v==='bookings')return bookings(); if(v==='creds')return creds(); if(v==='admins')return admins(); listView();
+ $('#ht').textContent=v==='overview'?'Overview':v==='bookings'?'Bookings & Orders':v==='creds'?'Provider Credentials':v==='admins'?'Admins':v==='finance'?'Therapy Earnings (50%)':R[v].title;
+ if(v==='overview')return overview(); if(v==='finance')return finance(); if(v==='bookings')return bookings(); if(v==='creds')return creds(); if(v==='admins')return admins(); listView();
 }
 const cnt=async(t,f)=>{let q=sb.from(t).select('*',{count:'exact',head:true});if(f)q=q.eq(f[0],f[1]);const {count}=await q;return count||0};
 async function overview(){
@@ -328,6 +328,60 @@ function openForm(cfg,row,done){
    const r2=role==='admin'?await sb.from('user_roles').insert({user_id:row.id,role:'admin'}):await sb.from('user_roles').delete().eq('user_id',row.id).eq('role','admin');
    if(r2.error)return toast(r2.error.message,1)}
   m.remove();toast('Saved');done()};
+}
+
+// ===== Therapy earnings: the platform keeps 50% of every psychotherapy session fee =====
+// MZ-SPLIT-START
+const PLATFORM_SHARE=0.5;
+// Sessions that count as earned money; pending/confirmed are shown as expected, cancelled/no_show earn nothing.
+const EARNED_S=['completed'],EXPECTED_S=['pending','confirmed'];
+const r2=v=>Math.round((Number(v)||0)*100)/100;
+function therapySplit(fee){const gross=r2(Math.max(0,Number(fee)||0));const platform=r2(gross*PLATFORM_SHARE);return {gross,platform,therapist:r2(gross-platform)}}
+function sessionBucket(st){return EARNED_S.includes(st)?'earned':EXPECTED_S.includes(st)?'expected':'none'}
+function summarize(rows){const z=()=>({n:0,gross:0,platform:0,therapist:0});const out={earned:z(),expected:z(),none:z()};
+ for(const r of rows){const b=out[sessionBucket(r.status)],split=therapySplit(r.fee),x=b===out.none?{gross:0,platform:0,therapist:0}:split;b.n++;b.gross=r2(b.gross+x.gross);b.platform=r2(b.platform+x.platform);b.therapist=r2(b.therapist+x.therapist)}return out}
+// MZ-SPLIT-END
+async function finance(){
+ const ct=$('#ct');ct.innerHTML='<div class="empty">Loading…</div>';
+ // PostgREST caps each response; paginate so the 50% totals never silently omit older sessions.
+ const page=1000;let all=[],loadError=null;
+ for(let from=0;;from+=page){
+  const res=await sb.from('therapy_sessions').select('*').order('session_date',{ascending:false}).order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+page-1);
+  if(res.error){loadError=res.error;break}
+  all=all.concat(res.data||[]);
+  if(!res.data||res.data.length<page)break;
+ }
+ if(loadError){ct.innerHTML=`<div class="empty">${esc(rlsMsg(loadError.message))}</div>`;return}
+ const months=[...new Set(all.map(r=>String(r.session_date||r.created_at||'').slice(0,7)).filter(Boolean))].sort().reverse();
+ let mon='',th='';
+ const draw=()=>{
+  const rows=all.filter(r=>(!mon||String(r.session_date||r.created_at||'').startsWith(mon))&&(!th||r.therapist_id===th));
+  const s=summarize(rows);
+  const card=(l,v,sub,c)=>`<div class="stat" style="cursor:default"><div class="n" style="color:${c}">${money(v)}</div><div class="l">${l}</div>${sub?`<div class="pend" style="color:var(--mut)">${sub}</div>`:''}</div>`;
+  const per={};rows.filter(r=>sessionBucket(r.status)==='earned').forEach(r=>{const x=therapySplit(r.fee),k=r.therapist_id||'—';per[k]=per[k]||{n:0,gross:0,platform:0,therapist:0};const p=per[k];p.n++;p.gross=r2(p.gross+x.gross);p.platform=r2(p.platform+x.platform);p.therapist=r2(p.therapist+x.therapist)});
+  $('#fw').innerHTML=`
+  <div class="cnt" style="margin:0 0 14px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px 14px;line-height:1.7">
+   <b>How it is calculated:</b> for every session, <b>Platform share = Session fee × 50%</b> and <b>Therapist share = Session fee − Platform share</b> (rounded to 0.01 JOD).<br>
+   Example: a 40 JOD session → 20 JOD to Mizher, 20 JOD to the therapist.<br>
+   <b>Earned</b> = completed sessions. <b>Expected</b> = pending or confirmed sessions (not earned yet). Cancelled and no-show sessions earn nothing.
+  </div>
+  <div class="grid" style="margin-bottom:18px">
+   ${card('Earned — total session fees',s.earned.gross,s.earned.n+' completed sessions','var(--tx)')}
+   ${card('Earned — Mizher share (50%)',s.earned.platform,'','var(--pr2)')}
+   ${card('Earned — therapists share (50%)',s.earned.therapist,'owed to therapists','var(--blue)')}
+   ${card('Expected — Mizher share (50%)',s.expected.platform,s.expected.n+' pending / confirmed · '+money(s.expected.gross)+' in fees','var(--warn)')}
+  </div>
+  <div class="sec">${ic('users')} Per therapist (completed sessions)</div>
+  <div class="tbl" style="margin-bottom:18px"><table><thead><tr><th>Therapist</th><th>Sessions</th><th>Total fees</th><th>Mizher 50%</th><th>Therapist 50%</th></tr></thead><tbody>${Object.keys(per).length?Object.entries(per).map(([k,p])=>`<tr><td>${esc(LOOK.therapists[k]||k)}</td><td>${p.n}</td><td>${money(p.gross)}</td><td>${money(p.platform)}</td><td>${money(p.therapist)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No completed sessions</td></tr>'}</tbody></table></div>
+  <div class="sec">${ic('file')} Every session</div>
+  <div class="tbl"><table><thead><tr><th>Date</th><th>Therapist</th><th>Patient</th><th>Mode</th><th>Status</th><th>Payment</th><th>Fee</th><th>Mizher 50%</th><th>Therapist 50%</th></tr></thead><tbody>${rows.length?rows.map(r=>{const x=therapySplit(r.fee),b=sessionBucket(r.status);return `<tr style="${b==='none'?'opacity:.55':''}"><td>${esc(r.session_date||fmtD(r.created_at))}</td><td>${esc(LOOK.therapists[r.therapist_id]||r.therapist_id||'—')}</td><td>${esc(r.patient_name||'—')}</td><td>${esc(r.mode||'—')}</td><td>${pill(r.status)}</td><td>${esc(r.payment_status||'—')}</td><td>${money(x.gross)}</td><td>${b==='none'?'—':money(x.platform)}</td><td>${b==='none'?'—':money(x.therapist)}</td></tr>`}).join(''):'<tr><td colspan="9" class="empty">No sessions</td></tr>'}</tbody></table></div>`;
+  $('#fx').onclick=()=>{const head=['date','therapist','patient','mode','status','payment_status','fee_jod','mizher_50_jod','therapist_50_jod'];
+   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+   const lines=[head.join(',')].concat(rows.map(r=>{const x=therapySplit(r.fee),b=sessionBucket(r.status);return [r.session_date||r.created_at,LOOK.therapists[r.therapist_id]||r.therapist_id,r.patient_name,r.mode,r.status,r.payment_status,x.gross,b==='none'?0:x.platform,b==='none'?0:x.therapist].map(q).join(',')}));
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download='therapy-earnings'+(mon?'-'+mon:'')+'.csv';a.click()};
+ };
+ ct.innerHTML=`<div class="bar"><select class="f" id="fm"><option value="">All months</option>${months.map(m=>`<option>${m}</option>`).join('')}</select><select class="f" id="ft"><option value="">All therapists</option>${Object.entries(LOOK.therapists).map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join('')}</select><span class="cnt">${all.length} sessions</span><button class="btn" id="rf">${ic('refresh')}</button><button class="btn p" id="fx">${ic('file')} Export CSV</button></div><div id="fw"></div>`;
+ $('#fm').onchange=e=>{mon=e.target.value;draw()};$('#ft').onchange=e=>{th=e.target.value;draw()};$('#rf').onclick=finance;draw();
 }
 async function bookings(){
  const ct=$('#ct');const keys=Object.keys(BK);
